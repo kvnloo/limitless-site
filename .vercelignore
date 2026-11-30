@@ -5,3 +5,4 @@ node_modules
 vercel-deploy.log
 blog/*.md
 scripts/
+MOTION-PLAN.md
