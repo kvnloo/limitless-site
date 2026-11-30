@@ -13,6 +13,10 @@ Live: https://limitless-hermes.vercel.app/
 - `api/views.js`: the page counter, a Vercel function on a private Vercel Blob store. It keeps one running
   total: no cookies and no IP addresses. The page counts once per browser session.
 
+Edit the TV design post in `blog/what-limitless-could-look-like-on-your-tv.md`.
+Run `sh scripts/render-tv-post.sh` and commit the generated HTML with the Markdown.
+Vercel serves the HTML directly; there is no build step on deploy.
+
 Deploy with the Vercel CLI from this folder: `vercel deploy --prod`.
 
 This folder was split out of `kvnloo/limitless` (`site/`) with its history, so plugin installs no longer

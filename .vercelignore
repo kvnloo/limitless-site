@@ -3,3 +3,5 @@
 .vercel
 node_modules
 vercel-deploy.log
+blog/*.md
+scripts/

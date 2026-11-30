@@ -156,6 +156,19 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px); }
 .copy { position: absolute; top: 14px; right: 14px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--faint); background: var(--night); color: var(--ink); cursor: pointer; font-size: 13px; }
 .copy:hover { border-color: var(--gold); }
 
+.concept { margin: 24px 0; border: 1px solid var(--line); border-radius: clamp(12px, 2vw, 20px); overflow: hidden; background: var(--panel); }
+.concept img { display: block; width: 100%; height: auto; }
+.concept figcaption { padding: 12px clamp(12px, 2vw, 20px) 14px; color: #cfcac0; font-size: 15px; }
+.concept .chip { margin: 0 6px 4px 0; }
+.concept-band { max-width: 900px; margin: clamp(32px, 5vw, 56px) auto 0; }
+.concept-roadmap { margin-bottom: clamp(28px, 5vw, 52px); }
+
+.tv-post { max-width: 960px; padding-top: clamp(40px, 7vw, 88px); padding-bottom: clamp(40px, 7vw, 88px); }
+.tv-post h1 { max-width: 16ch; }
+.tv-post h2 { max-width: 24ch; margin: clamp(38px, 6vw, 62px) 0 14px; }
+.tv-post article > p:not(.eyebrow) { max-width: 64ch; color: #d6d1c6; }
+.tv-post h1 + p { font-size: clamp(18px, 2vw, 22px); }
+
 .foot { max-width: 1180px; margin: 0 auto; padding: 48px clamp(18px, 4vw, 48px) 80px; border-top: 1px solid var(--line); color: var(--dim); font-size: 14px; }
 .foot b { color: var(--ink); font-weight: 400; }
 .foot .mono { font-size: 12px; }
