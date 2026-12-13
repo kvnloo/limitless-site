@@ -11,7 +11,7 @@
   const secs = links.map((a) => $(a.getAttribute('href')));
   const onScroll = () => {
     const h = document.documentElement;
-    bar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`;
+    if (bar) bar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`;
     let cur = -1;
     secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * 0.4) cur = i; });
     links.forEach((a, i) => a.classList.toggle('on', i === cur));
@@ -20,6 +20,7 @@
 
   // the loop: five nodes on the ring, a comet that travels to the chosen step
   const svg = $('#loopsvg'); const lit = $('#looplit'); const comet = $('#comet');
+  if (svg) {
   const R = 200, C = 2 * Math.PI * R;
   const pos = (k) => { const a = -Math.PI / 2 + (k * 2 * Math.PI) / 5; return [260 + R * Math.cos(a), 260 + R * Math.sin(a)]; };
   const NS = 'http://www.w3.org/2000/svg';
@@ -40,11 +41,13 @@
   $$('#steps li').forEach((li, i) => li.querySelector('button').addEventListener('click', () => go(i)));
   $('#steps').addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const k = (at + (e.key === 'ArrowDown' ? 1 : 4)) % 5; go(k); $$('#steps button')[k].focus(); } });
   go(0);
+  }
 
   // difficulty rule simulator (roadmap rule, illustrative): two misses in a row -> smaller, three done -> bigger
   const STEPS = ['one minute', 'two minutes', 'five minutes', 'ten minutes', 'fifteen minutes', 'twenty minutes'];
   let lvl = 1, streak = 0, miss = 0, hist = [];
   const days = $('#days'), bars = $('#bars'), read = $('#simread');
+  if (days) {
   const MAX = 22;
   const draw = () => {
     days.innerHTML = ''; bars.innerHTML = '';
@@ -64,8 +67,55 @@
     read.textContent = `Next step: ${STEPS[lvl]}.${why ? ' ' + why[0].toUpperCase() + why.slice(1) + '.' : ''}`;
   }));
 
+  }
+
   // card spotlight follows the pointer
   $$('.card').forEach((c) => c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', `${e.clientX - r.left}px`); c.style.setProperty('--my', `${e.clientY - r.top}px`); }));
+
+
+  // 7-day specimen card (front page): pure client-side, no network
+  (() => {
+    const strip = $('#strip'); if (!strip) return;
+    const SYM = { done: '✓', no: '✗', skip: '—' };
+    const START = ['done', 'done', 'skip', 'done'];
+    let log = START.slice();
+    const status = $('#status'), note = $('#note'), rec = $('#receipt'), rt = $('#r-title'), rb = $('#r-body');
+    const ctl = $$('#ctl [data-a]'), reset = $('#reset');
+    const verdict = () => {
+      const done = log.filter((x) => x === 'done').length, no = log.filter((x) => x === 'no').length, logged = done + no;
+      if (logged < 5) return ['inc', 'Inconclusive — skipped ≠ failed', "Not enough logged days to call it. Limitless admits when it doesn't know instead of guessing."];
+      if (no >= 2) return ['bad', "Didn't help", 'Your falsifier hit (2+ misses). Drop it cleanly and try one new habit next week.'];
+      return ['ok', 'Supports prediction', 'Held up across your logged days. Keep it or test your next habit.'];
+    };
+    const render = (msg) => {
+      strip.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const li = document.createElement('li'); const v = log[i];
+        li.dataset.n = i + 1; li.textContent = v ? SYM[v] : '';
+        li.className = v || (i === log.length ? 'next' : '');
+        li.setAttribute('aria-label', `Day ${i + 1}: ${v || 'not logged yet'}`);
+        strip.appendChild(li);
+      }
+      const n = log.length, skips = log.filter((x) => x === 'skip').length, full = n === 7;
+      status.textContent = full
+        ? `Day 7 of 7 · ${skips} skip${skips === 1 ? '' : 's'} (unlogged). Week complete.`
+        : `Day ${n} of 7 · ${skips} skip${skips === 1 ? '' : 's'} (unlogged — skipping isn't failing). Tap day${n === 6 ? ' 7' : `s ${n + 1}–7`}:`;
+      ctl.forEach((b) => { b.disabled = full && b !== reset; });
+      reset.classList.toggle('hl', full);
+      note.textContent = msg || '';
+      if (full) { const [k, t, b] = verdict(); rec.className = 'receipt ' + k; rt.textContent = t; rb.textContent = b; rec.hidden = false; }
+      else rec.hidden = true;
+    };
+    ctl.forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.a;
+      if (a === 'reset') { log = START.slice(); render(); return; }
+      if (log.length >= 7) return;
+      log.push(a); render(a === 'skip' ? 'Skipped = unlogged, not failed' : '');
+    }));
+    const PRE = { supports: ['done', 'done', 'done'], no: ['no', 'no', 'done'], inc: ['skip', 'skip', 'done'] };
+    $$('.presets [data-p]').forEach((b) => b.addEventListener('click', () => { log = START.concat(PRE[b.dataset.p]); render(); }));
+    render();
+  })();
 
   // copy the install command
   const toast = $('#toast');
@@ -93,7 +143,7 @@
   })();
 
   // reveal sections as they enter
-  if (!reduce && 'IntersectionObserver' in window) {
+  if (!reduce && document.body.dataset.reveal !== 'off' && 'IntersectionObserver' in window) {
     const els = $$('.sec, .loopwrap, .layers, .sim, .card, .moment > *, .node, .tiers li, .road li, .code');
     els.forEach((el) => el.classList.add('reveal'));
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
