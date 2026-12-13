@@ -272,3 +272,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 48px); }
   .hero.simple .ctas .btn { width: 100%; }
   .hero.simple .lede { font-size: 16.5px; line-height: 1.55; }
 }
+.demo-video { margin: 0 0 clamp(28px, 5vw, 56px); padding: 0; }
+.demo-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--night); border: 1px solid var(--line); border-radius: 14px; }
+.demo-video figcaption { color: var(--dim); font-size: 13px; padding: 12px 4px 0; }
+/* tames native control-bar whites (blowout gate) */
+.demo-video video { filter: brightness(0.96); }
